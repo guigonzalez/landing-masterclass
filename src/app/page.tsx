@@ -1,65 +1,102 @@
-import Image from "next/image";
+import { Header } from '@/components/Header';
+import { HeroSection } from '@/components/HeroSection';
+import { FeaturesGrid } from '@/components/FeaturesGrid';
+import { HighlightsSection } from '@/components/HighlightsSection';
+import { FeaturedCard } from '@/components/FeaturedCard';
+import { Footer } from '@/components/Footer';
+import { getLandingPageContent } from '@/lib/queries';
+import { CardVariant } from '@/components/Card';
 
-export default function Home() {
+// Fallback data for when Supabase is not configured
+const placeholderImage = 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=60';
+
+const fallbackData = {
+  heroContent: {
+    headline: 'A bold headline',
+    subheadline: 'Go ahead and say just a little more about what you do.',
+    primary_button_text: 'Call to action',
+    secondary_button_text: 'Secondary',
+    image_url: placeholderImage,
+  },
+  featureCards: [
+    { title: 'A small card', description: 'Call out a feature, benefit, or value of your site that can stand on its own.', image_url: placeholderImage },
+    { title: 'A little glimpse', description: 'Call out a feature, benefit, or value of your site that can stand on its own.', image_url: placeholderImage },
+    { title: 'A quick peek', description: 'Call out a feature, benefit, or value of your site that can stand on its own.', image_url: placeholderImage },
+  ],
+  highlightCards: [
+    { title: 'A tiny card', description: 'Call out a feature, benefit, or value of your site that can stand on its own.', image_url: placeholderImage, variant: 'small' as CardVariant },
+    { title: 'A wider card', description: 'This one stretches quite a bit. Hello, larger card! What do you have to say and share?', image_url: placeholderImage, variant: 'wide' as CardVariant },
+    { title: 'The longest card', description: "This one stretches quite a bit. That's probably because it's the most important one. Call out a feature, benefit, or value of your site that needs the most activity.", image_url: placeholderImage, variant: 'full' as CardVariant },
+  ],
+  featuredContent: {
+    title: 'This outstanding object',
+    description: 'A description explains a little bit more.',
+    cta_text: 'Call to action',
+    image_url: placeholderImage,
+  },
+  footerLinks: [
+    { label: 'Features' },
+    { label: 'Learn more' },
+    { label: 'Support' },
+  ],
+};
+
+export default async function Home() {
+  // Try to fetch from Supabase, fall back to static data if not configured
+  let data = fallbackData;
+
+  try {
+    const supabaseData = await getLandingPageContent();
+
+    // Only use Supabase data if we got valid results
+    if (supabaseData.heroContent) {
+      data = {
+        heroContent: supabaseData.heroContent,
+        featureCards: supabaseData.featureCards.length > 0 ? supabaseData.featureCards : fallbackData.featureCards,
+        highlightCards: supabaseData.highlightCards.length > 0 ? supabaseData.highlightCards : fallbackData.highlightCards,
+        featuredContent: supabaseData.featuredContent || fallbackData.featuredContent,
+        footerLinks: supabaseData.footerLinks.length > 0 ? supabaseData.footerLinks : fallbackData.footerLinks,
+      };
+    }
+  } catch (error) {
+    console.log('Using fallback data - Supabase not configured or unavailable');
+  }
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+    <div className="bg-background flex flex-col items-center relative w-full min-h-screen">
+      <Header />
+      <HeroSection
+        headline={data.heroContent.headline}
+        subheadline={data.heroContent.subheadline}
+        primaryButtonText={data.heroContent.primary_button_text}
+        secondaryButtonText={data.heroContent.secondary_button_text}
+        imageUrl={data.heroContent.image_url || placeholderImage}
+      />
+      <FeaturesGrid
+        features={data.featureCards.map((card) => ({
+          title: card.title,
+          description: card.description,
+          imageUrl: card.image_url || placeholderImage,
+        }))}
+      />
+      <HighlightsSection
+        highlights={data.highlightCards.map((card) => ({
+          title: card.title,
+          description: card.description,
+          imageUrl: card.image_url || placeholderImage,
+          variant: card.variant as CardVariant,
+        }))}
+      />
+      <FeaturedCard
+        title={data.featuredContent.title}
+        description={data.featuredContent.description}
+        ctaText={data.featuredContent.cta_text}
+        imageUrl={data.featuredContent.image_url || placeholderImage}
+      />
+      <Footer
+        companyName="LOGO"
+        links={data.footerLinks.map((link) => ({ label: link.label }))}
+      />
     </div>
   );
 }
